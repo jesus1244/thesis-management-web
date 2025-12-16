@@ -1,0 +1,8 @@
+.assign-users { background: var(--surface); padding: 16px; border-radius: 10px; box-shadow: var(--shadow-sm); }
+.assign-users h2 { margin-top: 0; }
+.users-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.users-table th, .users-table td { padding: 8px 12px; border-bottom: 1px solid var(--muted); text-align: left; }
+.users-table tbody tr:hover { background: rgba(0,0,0,0.02); }
+.controls { display: flex; justify-content: flex-end; gap: 12px; }
+.pagination { display:flex; gap:12px; align-items:center; margin-top:12px; }
+.actions { display:flex; gap:12px; justify-content:flex-end; margin-top:16px; }

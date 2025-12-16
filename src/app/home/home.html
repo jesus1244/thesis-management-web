@@ -1,0 +1,29 @@
+<div class="home-layout">
+  <!-- Sidebar izquierdo -->
+  <app-sidebar (moduleSelected)="onModuleSelect($event)"></app-sidebar>
+
+  <!-- Contenedor principal -->
+  <div class="main-section">
+    <!-- 🔹 Navbar superior -->
+    <app-navbar></app-navbar>
+
+    <!-- 🔹 Contenido dinámico -->
+    <div class="main-content">
+      <div class="content-body" [ngSwitch]="selectedModule">
+        <p *ngSwitchCase="'dashboard'">Contenido del Dashboard</p>
+        <app-users *ngSwitchCase="'users'"></app-users>
+        <app-roles *ngSwitchCase="'roles'"></app-roles>
+        <app-modules *ngSwitchCase="'modules'"></app-modules>
+        <app-theses *ngSwitchCase="'theses'"></app-theses>
+        <app-advisor-meetings *ngSwitchCase="'advisor-meetings'"></app-advisor-meetings>
+        <app-prelim-reviews *ngSwitchCase="'prelim-reviews'"></app-prelim-reviews>
+        <app-criteria *ngSwitchCase="'criteria'"></app-criteria>
+        <app-evaluator-assignments *ngSwitchCase="'evaluator-assignments'"></app-evaluator-assignments>
+        <app-evaluations *ngSwitchCase="'evaluations'"></app-evaluations>
+        <p *ngSwitchCase="'no-access'">No tienes permiso para ver este módulo.</p>
+        <p *ngSwitchCase="'reports'">Reportes próximamente...</p>
+        <p *ngSwitchDefault>Selecciona un módulo</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,155 @@
+<div class="reviews-container">
+  <div class="header">
+    <h1>Revisiones Preliminares</h1>
+  </div>
+
+  @if (error) {
+    <div class="error-message">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading">Cargando tesis pendientes...</div>
+  }
+
+  @if (!loading && theses.length === 0) {
+    <div class="empty-state">
+      <p>No hay tesis pendientes de revisión preliminar</p>
+    </div>
+  }
+
+  @if (!loading && theses.length > 0) {
+    <div class="theses-grid">
+      @for (thesis of theses; track thesis.id) {
+        <div class="thesis-card">
+          <div class="thesis-header">
+            <h3>{{ thesis.title }}</h3>
+            <span class="badge badge-pending">Pendiente</span>
+          </div>
+
+          <div class="thesis-info">
+            <div class="info-row">
+              <span class="label">Estudiante:</span>
+              <span>{{ thesis.student?.full_name || 'Desconocido' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Asesor:</span>
+              <span>{{ thesis.advisor?.full_name || 'Desconocido' }}</span>
+            </div>
+            @if (thesis.current_version) {
+              <div class="info-row">
+                <span class="label">Versión:</span>
+                <span>v{{ thesis.current_version.version_number }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Subida:</span>
+                <span>{{ formatDate(thesis.current_version.uploaded_at) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="thesis-actions">
+            <button class="btn-primary" (click)="openReviewModal(thesis)">
+              Revisar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+      <span>Página {{ currentPage }} de {{ Math.ceil(total / pageSize) || 1 }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage * pageSize >= total">Siguiente</button>
+    </div>
+  }
+</div>
+
+<!-- Review Modal -->
+@if (showReviewModal && selectedThesis) {
+  <div class="modal-overlay" (click)="closeReviewModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Revisión Preliminar</h2>
+        <button class="close-btn" (click)="closeReviewModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="thesis-details">
+          <h3>{{ selectedThesis.title }}</h3>
+
+          @if (selectedThesis.current_version) {
+            <div class="version-info">
+              <div class="info-row">
+                <span class="label">Versión:</span>
+                <span>v{{ selectedThesis.current_version.version_number }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Subida:</span>
+                <span>{{ formatDate(selectedThesis.current_version.uploaded_at) }}</span>
+              </div>
+              @if (selectedThesis.current_version.document_url) {
+                <div class="info-row">
+                  <span class="label">Documento:</span>
+                  <a
+                    [href]="selectedThesis.current_version.document_url"
+                    target="_blank"
+                    class="doc-link"
+                  >
+                    Ver Documento
+                  </a>
+                </div>
+              }
+            </div>
+
+            @if (selectedThesis.current_version.abstract) {
+              <div class="abstract">
+                <h4>Abstract</h4>
+                <p>{{ selectedThesis.current_version.abstract }}</p>
+              </div>
+            }
+          }
+        </div>
+
+        <form class="review-form">
+          <div class="form-group">
+            <label for="decision">Decisión *</label>
+            <select id="decision" [(ngModel)]="reviewDecision" name="decision" required>
+              <option value="approved">Aprobar - Lista para evaluación formal</option>
+              <option value="needs_revision">Necesita Revisión - Cambios menores</option>
+              <option value="rejected">Rechazar - Cambios mayores requeridos</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="comments">Comentarios *</label>
+            <textarea
+              id="comments"
+              [(ngModel)]="reviewComments"
+              name="comments"
+              rows="6"
+              placeholder="Proporciona feedback detallado sobre la tesis..."
+              required
+            ></textarea>
+          </div>
+
+          @if (error) {
+            <div class="error-message">{{ error }}</div>
+          }
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeReviewModal()" [disabled]="submitting">
+          Cancelar
+        </button>
+        <button
+          class="btn-primary"
+          (click)="submitReview()"
+          [disabled]="submitting || !reviewComments.trim()"
+        >
+          {{ submitting ? 'Enviando...' : 'Enviar Revisión' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

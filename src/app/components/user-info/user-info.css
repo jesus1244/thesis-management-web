@@ -1,0 +1,157 @@
+/* === Panel de Usuario === */
+.user-info-panel {
+  max-width: 720px;
+  margin: var(--space-16) auto;
+  padding: var(--space-10);
+  background-color: var(--surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  transition: var(--transition-base);
+}
+
+.user-info-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* === Avatar === */
+.user-avatar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-7);
+}
+
+.avatar-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--primary-500) 0%, var(--accent-600) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 42px;
+  font-weight: var(--font-bold);
+  box-shadow: var(--shadow-md);
+  transition: var(--transition-base);
+  cursor: default;
+}
+
+.avatar-circle:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-lg);
+}
+
+/* === Nombre y detalles === */
+.user-details {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.user-details h4 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.user-details p {
+  margin: 2px 0;
+  font-size: 14px;
+  color: #7f8c8d;
+}
+
+/* === Estadísticas (opcional) === */
+.user-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stat-item {
+  flex: 1 1 120px;
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  background-color: #f8fafc;
+  border-radius: 12px;
+  transition: background 0.3s;
+}
+
+.stat-item:hover {
+  background-color: #eef6ff;
+}
+
+.stat-icon {
+  font-size: 22px;
+  margin-right: 10px;
+}
+
+.stat-info .stat-label {
+  font-size: 12px;
+  color: #95a5a6;
+}
+
+.stat-info .stat-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+/* === Botones de acción === */
+.user-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.action-btn:hover {
+  background-color: var(--primary-600);
+  transform: translateY(-2px);
+}
+
+/* === Sin usuario === */
+.no-user {
+  text-align: center;
+  color: #95a5a6;
+  padding: 60px 20px;
+  font-size: 16px;
+}
+
+.back-button {
+  margin-bottom: 20px;
+}
+
+.back-button button {
+  background-color: #f0f0f0;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.back-button button:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-1px);
+}

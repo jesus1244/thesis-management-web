@@ -1,0 +1,46 @@
+<div class="assign-users container-padding">
+  <h2>Asignar Usuarios a: {{ roleName }}</h2>
+
+  <div class="controls">
+    <label>
+      Mostrar:
+      <select [(ngModel)]="pageSize" (change)="loadUsers(1)">
+        <option [value]="5">5</option>
+        <option [value]="10">10</option>
+        <option [value]="25">25</option>
+        <option [value]="100">Todos</option>
+      </select>
+      registros
+    </label>
+  </div>
+
+  <table class="users-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Usuario</th>
+        <th>Email</th>
+        <th>Tenant</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let u of users">
+        <td><input type="checkbox" [checked]="selections[u.uid]" (change)="toggleUser(u.uid)"></td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.cid }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+    <span>Página {{ currentPage }} de {{ totalPages }}</span>
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</button>
+  </div>
+
+  <div class="actions">
+    <button (click)="submit()" [disabled]="loading">Asignar</button>
+    <button (click)="cancel()">Cancelar</button>
+  </div>
+</div>

@@ -1,0 +1,120 @@
+<div class="criteria-container">
+  <div class="header">
+    <h1>Criterios de Evaluación</h1>
+    <button class="btn-primary" (click)="openCreateModal()">+ Nuevo Criterio</button>
+  </div>
+
+  <div class="filters">
+    <label>
+      <input type="checkbox" [(ngModel)]="activeOnly" (change)="loadCriteria()">
+      Solo criterios activos
+    </label>
+  </div>
+
+  @if (loading) {
+    <div class="loading">Cargando...</div>
+  } @else {
+    <table class="criteria-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Tipo</th>
+          <th>Puntuación Máx</th>
+          <th>Peso</th>
+          <th>Orden</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (criterion of criteria; track criterion.id) {
+          <tr>
+            <td>
+              <strong>{{ criterion.name }}</strong>
+              @if (criterion.description) {
+                <small>{{ criterion.description }}</small>
+              }
+            </td>
+            <td>{{ getScoreTypeLabel(criterion.score_type) }}</td>
+            <td>{{ criterion.max_score || 'N/A' }}</td>
+            <td>{{ criterion.weight }}</td>
+            <td>{{ criterion.display_order }}</td>
+            <td>
+              <span [class]="criterion.is_active ? 'badge-active' : 'badge-inactive'">
+                {{ criterion.is_active ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-small" (click)="openEditModal(criterion)">Editar</button>
+              <button class="btn-small" (click)="toggleActive(criterion)">
+                {{ criterion.is_active ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">No hay criterios disponibles</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page === 1">Anterior</button>
+      <span>Página {{ page }}</span>
+      <button (click)="nextPage()" [disabled]="page * pageSize >= total">Siguiente</button>
+    </div>
+  }
+</div>
+
+<!-- Modal -->
+@if (modalOpen) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editMode ? 'Editar' : 'Nuevo' }} Criterio</h2>
+        <button class="close-btn" (click)="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nombre *</label>
+          <input type="text" [(ngModel)]="criterionName">
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea [(ngModel)]="criterionDescription" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo de Puntuación *</label>
+            <select [(ngModel)]="criterionScoreType">
+              <option value="numeric">Numérico</option>
+              <option value="boolean">Sí/No</option>
+              <option value="text">Texto</option>
+            </select>
+          </div>
+          @if (criterionScoreType === 'numeric') {
+            <div class="form-group">
+              <label>Puntuación Máxima</label>
+              <input type="number" [(ngModel)]="criterionMaxScore" step="0.1">
+            </div>
+          }
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Peso</label>
+            <input type="number" [(ngModel)]="criterionWeight" step="0.1">
+          </div>
+          <div class="form-group">
+            <label>Orden de Visualización</label>
+            <input type="number" [(ngModel)]="criterionDisplayOrder">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button class="btn-primary" (click)="saveCriterion()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}

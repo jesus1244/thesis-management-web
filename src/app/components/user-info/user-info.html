@@ -1,0 +1,55 @@
+<div class="user-info-panel">
+
+  <div class="back-button">
+    <button (click)="goBack()">Regresar</button>
+  </div>
+
+  <div class="user-header">
+    <h3>Perfil de Usuario</h3>
+  </div>
+
+  <div class="user-content" *ngIf="user; else noUser">
+    <div class="user-avatar">
+      <div class="avatar-circle">
+        {{ getInitials(user.name) }}
+      </div>
+    </div>
+
+    <div class="user-details">
+      <h4>{{ user.name }}</h4>
+      <p class="user-username">{{ user.username }}</p>
+      <p class="user-email">{{ user.email }}</p>
+    </div>
+
+    <!-- <div class="user-stats">
+      <div class="stat-item">
+        <div class="stat-info">
+          <span class="stat-label">Último acceso</span>
+          <span class="stat-value">Hoy</span>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-info">
+          <span class="stat-label">Autenticación</span>
+          <span class="stat-value">Biométrica</span>
+        </div>
+      </div>
+    </div> -->
+
+    <div class="user-actions">
+      <button class="action-btn">
+        <span>Editar Perfil</span>
+      </button>
+      <button class="action-btn">
+        <span>Preferencias</span>
+      </button>
+    </div>
+  </div>
+
+  <ng-template #noUser>
+    <div class="no-user">
+      <p>No hay información de usuario</p>
+    </div>
+  </ng-template>
+</div>

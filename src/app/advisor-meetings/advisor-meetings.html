@@ -1,0 +1,190 @@
+<div class="meetings-container">
+  <div class="header">
+    <h1>Seguimiento de Proyectos</h1>
+    <p class="subtitle">Registra reuniones con estudiantes y documenta el progreso</p>
+    <button class="btn-primary" (click)="openCreateModal()">
+      + Registrar Nueva Reunión
+    </button>
+  </div>
+
+  @if (error) {
+    <div class="error-message">{{ error }}</div>
+  } 
+
+  @if (loading) {
+    <div class="loading">Cargando...</div>
+  }
+
+  @if (!loading && meetings.length === 0) {
+    <div class="empty-state">
+      <p>No tienes reuniones registradas aún</p>
+      <p class="hint">Haz clic en "Registrar Nueva Reunión" para comenzar</p>
+    </div>
+  }
+
+  @if (!loading && meetings.length > 0) {
+    <div class="meetings-list">
+      @for (meeting of meetings; track meeting.id) {
+        <div class="meeting-card">
+          <div class="meeting-header">
+            <div class="thesis-info">
+              <h3>{{ meeting.thesis?.title || 'Tesis sin título' }}</h3>
+              @if (meeting.thesis && meeting.thesis.student_name) {
+                <p class="student-name">{{ meeting.thesis.student_name }}</p>
+              }
+            </div>
+            <div class="progress-badge" [class.high-progress]="meeting.progress_percentage >= 75">
+              {{ meeting.progress_percentage }}% Completado
+            </div>
+          </div>
+
+          <div class="meeting-details">
+            <div class="detail-row">
+              <span class="label">📅 Fecha:</span>
+              <span>{{ formatDate(meeting.meeting_date) }}</span>
+            </div>
+
+            <div class="notes-section">
+              <strong>Notas:</strong>
+              <p>{{ meeting.notes }}</p>
+            </div>
+
+            @if (meeting.attachments && meeting.attachments.length > 0) {
+              <div class="attachments-section">
+                <strong>Evidencias adjuntas:</strong>
+                <ul class="attachments-list">
+                  @for (attachment of meeting.attachments; track attachment) {
+                    <li>
+                      <a [href]="attachment" target="_blank" class="attachment-link">
+                        📎 Ver evidencia
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+
+          <div class="meeting-meta">
+            <small>Registrada: {{ formatDate(meeting.created_at) }}</small>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+      <span>Página {{ currentPage }} de {{ Math.ceil(total / pageSize) }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage >= Math.ceil(total / pageSize)">Siguiente</button>
+    </div>
+  }
+</div>
+
+<!-- Create Meeting Modal -->
+@if (showCreateModal) {
+  <div class="modal-overlay" (click)="closeCreateModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Registrar Nueva Reunión</h2>
+        <button class="close-btn" (click)="closeCreateModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Tesis *</label>
+          <select [(ngModel)]="selectedThesisId" required>
+            <option value="">-- Selecciona una tesis --</option>
+            @for (thesis of myTheses; track thesis.id) {
+              <option [value]="thesis.id">
+                {{ thesis.title }} 
+                @if (thesis.student) {
+                  - {{ thesis.student.full_name }}
+                }
+              </option>
+            }
+          </select>
+          @if (loadingTheses) {
+            <small class="loading-text">Cargando tesis...</small>
+          }
+          @if (!loadingTheses && myTheses.length === 0) {
+            <small class="warning-text">No tienes tesis asignadas como asesor</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Fecha y Hora *</label>
+          <input 
+            type="datetime-local" 
+            [(ngModel)]="meetingDate"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Notas de la Reunión *</label>
+          <textarea 
+            [(ngModel)]="meetingNotes"
+            rows="6"
+            placeholder="Describe los temas tratados, acuerdos, próximos pasos..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Progreso del Proyecto (0-100%)</label>
+          <div class="progress-input">
+            <input 
+              type="range" 
+              [(ngModel)]="progressPercentage"
+              min="0"
+              max="100"
+              step="5"
+            >
+            <span class="progress-value">{{ progressPercentage }}%</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Evidencias (URLs)</label>
+          <div class="attachment-input">
+            <input 
+              type="url" 
+              [(ngModel)]="attachmentUrl"
+              placeholder="https://drive.google.com/..."
+              (keyup.enter)="addAttachment()"
+            >
+            <button type="button" class="btn-add" (click)="addAttachment()">
+              + Agregar
+            </button>
+          </div>
+
+          @if (attachments.length > 0) {
+            <ul class="attachments-preview">
+              @for (att of attachments; track $index) {
+                <li>
+                  <span>{{ att }}</span>
+                  <button type="button" (click)="removeAttachment($index)">×</button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (error) {
+          <div class="error-message">{{ error }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeCreateModal()">Cancelar</button>
+        <button 
+          class="btn-primary" 
+          (click)="createMeeting()"
+          [disabled]="loading || !meetingNotes.trim()"
+        >
+          {{ loading ? 'Guardando...' : 'Guardar Reunión' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

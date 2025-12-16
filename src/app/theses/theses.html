@@ -1,0 +1,299 @@
+<div class="theses-container">
+  <div class="header">
+    <h1>{{ isAdmin ? 'Gestión de Tesis' : 'Mis Tesis' }}</h1>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="openCreateModal()">
+        Nueva Tesis
+      </button>
+    </div>
+  </div>
+
+  @if (isAdmin) {
+    <div class="filters">
+      <label class="filter-toggle">
+        <input type="checkbox" [(ngModel)]="showAllTheses" (change)="loadTheses()">
+        Mostrar todas las tesis del sistema
+      </label>
+      
+      @if (showAllTheses) {
+        <label>
+          Filtrar por estado:
+          <select [(ngModel)]="statusFilter" (change)="loadTheses()">
+            <option value="">Todos</option>
+            <option value="draft">Borrador</option>
+            <option value="pending_prelim_review">Revisión Preliminar Pendiente</option>
+            <option value="prelim_rejected">Rechazada (Preliminar)</option>
+            <option value="pending_evaluation">Evaluación Pendiente</option>
+            <option value="in_evaluation">En Evaluación</option>
+            <option value="approved">Aprobada</option>
+            <option value="rejected">Rechazada</option>
+          </select>
+        </label>
+      }
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading">Cargando...</div>
+  } @else {
+    <div class="theses-grid">
+      @for (thesis of theses; track thesis.id) {
+        <div class="thesis-card">
+          <div class="thesis-header">
+            <h3>{{ thesis.title }}</h3>
+            <span [class]="'badge ' + getStatusBadgeClass(thesis.status)">
+              {{ getStatusLabel(thesis.status) }}
+            </span>
+          </div>
+          
+          @if (thesis.current_version) {
+            <div class="thesis-version">
+              <strong>Versión actual:</strong> v{{ thesis.current_version.version_number }}
+              <p class="abstract">{{ thesis.current_version.abstract }}</p>
+            </div>
+          }
+          
+          <div class="thesis-advisors">
+            @if (thesis.methodological_advisor) {
+              <div class="advisor-info">
+                <strong>Asesor Metodológico:</strong> {{ thesis.methodological_advisor.full_name }}
+              </div>
+            }
+            @if (thesis.disciplinary_advisor) {
+              <div class="advisor-info">
+                <strong>Asesor Disciplinar:</strong> {{ thesis.disciplinary_advisor.full_name }}
+              </div>
+            }
+          </div>
+          
+          @if (thesis.current_progress !== undefined && thesis.current_progress !== null) {
+            <div class="progress-info">
+              <strong>Progreso:</strong> 
+              <span [class]="'progress-badge ' + (thesis.current_progress >= 75 ? 'high' : thesis.current_progress >= 50 ? 'medium' : 'low')">
+                {{ thesis.current_progress }}%
+              </span>
+            </div>
+          }
+          
+          <div class="thesis-meta">
+            <small>Creada: {{ thesis.created_at | date:'short' }}</small>
+          </div>
+          
+          <div class="thesis-actions">
+            <button class="btn-secondary" (click)="openVersionsModal(thesis.id)">
+              Ver Versiones
+            </button>
+            <button class="btn-primary" (click)="openUploadModal(thesis.id)">
+              Subir Versión
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <p>No hay tesis disponibles</p>
+        </div>
+      }
+    </div>
+
+  }
+</div>
+<div class="pagination">
+  <button (click)="prevPage()" [disabled]="page === 1">Anterior</button>
+  <span>Página {{ page }} de {{ Math.ceil(total / pageSize) || 1 }}</span>
+  <button (click)="nextPage()" [disabled]="page * pageSize >= total">Siguiente</button>
+</div>
+
+<!-- Create Thesis Modal -->
+@if (createModalOpen) {
+  <div class="modal-overlay" (click)="closeCreateModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nueva Tesis</h2>
+        <button class="close-btn" (click)="closeCreateModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Título *</label>
+          <input type="text" [(ngModel)]="newThesisTitle" placeholder="Título de la tesis">
+        </div>
+        
+        <div class="form-group">
+          <label class="assign-mode-toggle">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="autoAssignMode"
+              (change)="toggleAssignMode()"
+            >
+            <span>Asignación automática (asesor con menos carga)</span>
+          </label>
+        </div>
+
+        @if (!autoAssignMode) {
+          <div class="form-group">
+            <label>Asesor Metodológico *</label>
+            <div class="advisor-search">
+              <input 
+                type="text" 
+                [(ngModel)]="methodologicalAdvisorSearchTerm" 
+                (input)="onMethodologicalAdvisorSearch()"
+                placeholder="Buscar asesor metodológico..."
+              >
+              @if (searchingMethodologicalAdvisors) {
+                <span class="searching">Buscando...</span>
+              }
+            </div>
+            
+            @if (methodologicalAdvisors.length > 0) {
+              <select [(ngModel)]="selectedMethodologicalAdvisorId" class="advisor-select">
+                <option value="">-- Selecciona asesor metodológico --</option>
+                @for (advisor of methodologicalAdvisors; track advisor.id) {
+                  <option [value]="advisor.id">
+                    {{ advisor.full_name }} 
+                    @if (advisor.active_theses_count !== undefined) {
+                      ({{ advisor.active_theses_count }} tesis activas)
+                    }
+                  </option>
+                }
+              </select>
+            } @else if (!searchingMethodologicalAdvisors && methodologicalAdvisorSearchTerm) {
+              <p class="no-results">No se encontraron asesores</p>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Asesor Disciplinar *</label>
+            <div class="advisor-search">
+              <input 
+                type="text" 
+                [(ngModel)]="disciplinaryAdvisorSearchTerm" 
+                (input)="onDisciplinaryAdvisorSearch()"
+                placeholder="Buscar asesor disciplinar..."
+              >
+              @if (searchingDisciplinaryAdvisors) {
+                <span class="searching">Buscando...</span>
+              }
+            </div>
+            
+            @if (disciplinaryAdvisors.length > 0) {
+              <select [(ngModel)]="selectedDisciplinaryAdvisorId" class="advisor-select">
+                <option value="">-- Selecciona asesor disciplinar --</option>
+                @for (advisor of disciplinaryAdvisors; track advisor.id) {
+                  <option [value]="advisor.id">
+                    {{ advisor.full_name }} 
+                    @if (advisor.active_theses_count !== undefined) {
+                      ({{ advisor.active_theses_count }} tesis activas)
+                    }
+                  </option>
+                }
+              </select>
+            } @else if (!searchingDisciplinaryAdvisors && disciplinaryAdvisorSearchTerm) {
+              <p class="no-results">No se encontraron asesores</p>
+            }
+          </div>
+        } @else {
+          <div class="auto-assign-info">
+            <div class="info-box">
+              <strong>ℹ️ Asignación inteligente activada</strong>
+              <p>Se asignará automáticamente al asesor con menos tesis activas para balancear la carga de trabajo.</p>
+            </div>
+            
+            @if (advisors.length > 0 && !searchingAdvisors) {
+              <div class="advisors-workload">
+                <h4>Carga actual de asesores:</h4>
+                <div class="workload-list">
+                  @for (advisor of advisors; track advisor.id; let idx = $index) {
+                    <div class="workload-item" [class.recommended]="idx === 0">
+                      <span class="advisor-name">
+                        @if (idx === 0) {
+                          <span class="badge-recommended">Recomendado</span>
+                        }
+                        {{ advisor.full_name }}
+                      </span>
+                      <span class="workload-count">
+                        {{ advisor.active_theses_count || 0 }} tesis
+                      </span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeCreateModal()">Cancelar</button>
+        <button 
+          class="btn-primary" 
+          (click)="createThesis()" 
+          [disabled]="loading || (!autoAssignMode && (!selectedMethodologicalAdvisorId || !selectedDisciplinaryAdvisorId))"
+        >
+          {{ loading ? 'Creando...' : 'Crear Tesis' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Upload Version Modal -->
+@if (uploadModalOpen) {
+  <div class="modal-overlay" (click)="closeUploadModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Subir Nueva Versión</h2>
+        <button class="close-btn" (click)="closeUploadModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Título *</label>
+          <input type="text" [(ngModel)]="versionTitle" placeholder="Título de esta versión">
+        </div>
+        <div class="form-group">
+          <label>Resumen *</label>
+          <textarea [(ngModel)]="versionAbstract" placeholder="Resumen de la tesis" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label>URL del Documento *</label>
+          <input type="text" [(ngModel)]="versionDocumentUrl" placeholder="URL del archivo PDF">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeUploadModal()">Cancelar</button>
+        <button class="btn-primary" (click)="uploadVersion()">Subir</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Versions Modal -->
+@if (versionsModalOpen) {
+  <div class="modal-overlay" (click)="closeVersionsModal()">
+    <div class="modal-content large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Historial de Versiones</h2>
+        <button class="close-btn" (click)="closeVersionsModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="versions-list">
+          @for (version of versions; track version.id) {
+            <div class="version-item">
+              <div class="version-header">
+                <strong>Versión {{ version.version_number }}</strong>
+                <small>{{ version.uploaded_at | date:'short' }}</small>
+              </div>
+              <h4>{{ version.title }}</h4>
+              <p>{{ version.abstract }}</p>
+              <a [href]="version.document_url" target="_blank" class="btn-link">
+                Ver Documento
+              </a>
+            </div>
+          } @empty {
+            <p>No hay versiones disponibles</p>
+          }
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeVersionsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}

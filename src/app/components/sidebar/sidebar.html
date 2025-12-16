@@ -1,0 +1,28 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>Menú</h2>
+    <p class="subtitle">Módulos del sistema</p>
+  </div>
+
+  <nav class="sidebar-menu">
+    <div 
+      *ngFor="let item of visibleMenuItems" 
+      class="menu-item"
+      [class.active]="selectedItem === item.id"
+      (click)="selectItem(item)"
+    >
+      <span class="menu-icon">{{ item.icon }}</span>
+      <span class="menu-label">{{ item.label }}</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info-compact">
+      <div class="user-avatar-small">{{ getUserInitials() }}</div>
+      <div class="user-details-small">
+        <div class="user-name-small">{{ getUserName() }}</div>
+        <div class="user-role-small">{{ getUserRole() }}</div>
+      </div>
+    </div>
+  </div>
+</div>

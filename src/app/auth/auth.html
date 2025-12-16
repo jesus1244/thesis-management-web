@@ -1,0 +1,17 @@
+<div class="auth-container">
+  <div class="login-card">
+    <h2>Bienvenido</h2>
+    <p class="subtitle">Sistema de Gestión de Trabajos de Grado</p>
+    
+    <div class="login-form">
+      <button (click)="login()">
+        Iniciar sesión con Keycloak
+      </button>
+      <button (click)="home()">
+         Ir a home
+      </button>
+    </div>
+
+    <pre *ngIf="output">{{ output }}</pre>
+  </div>
+</div>

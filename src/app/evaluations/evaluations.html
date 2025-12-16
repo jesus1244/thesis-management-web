@@ -1,0 +1,322 @@
+<div class="evaluations-container">
+  <div class="header">
+    <h1>Mis Evaluaciones</h1>
+    <p class="subtitle">Tesis asignadas para evaluar</p>
+  </div>
+
+  @if (error) {
+    <div class="error-message">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading">Cargando...</div>
+  }
+
+  @if (!loading && theses.length === 0) {
+    <div class="empty-state">
+      <p>No tienes tesis asignadas para evaluar</p>
+      <p class="hint">Las tesis aparecerán aquí cuando el coordinador te las asigne</p>
+    </div>
+  }
+
+  @if (!loading && theses.length > 0) {
+    <div class="theses-grid">
+      @for (thesis of theses; track thesis.id) {
+        <div class="thesis-card">
+          <div class="thesis-header">
+            <h3>{{ thesis.title }}</h3>
+            <span class="badge-status">{{ thesis.status }}</span>
+          </div>
+          
+          <div class="thesis-info">
+            @if (thesis.student) {
+              <div class="info-row">
+                <span class="label">Estudiante:</span>
+                <span>{{ thesis.student.full_name }}</span>
+              </div>
+            }
+            @if (thesis.advisor) {
+              <div class="info-row">
+                <span class="label">Asesor:</span>
+                <span>{{ thesis.advisor.full_name }}</span>
+              </div>
+            }
+            @if (thesis.current_version) {
+              <div class="info-row">
+                <span class="label">Versión:</span>
+                <span>{{ thesis.current_version.version_number }}</span>
+              </div>
+              @if (thesis.current_version.abstract) {
+                <div class="abstract">
+                  <span class="label">Resumen:</span>
+                  <p>{{ thesis.current_version.abstract }}</p>
+                </div>
+              }
+            }
+          </div>
+
+          <div class="thesis-actions">
+            <button class="btn-primary" (click)="openEvaluationModal(thesis)">
+              Evaluar Tesis
+            </button>
+            <button class="btn-secondary" (click)="openHistoryModal(thesis)">
+              Ver Historial
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Always show pagination info when there are results -->
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+      <span>Página {{ currentPage }} de {{ totalPages }} ({{ total }} total)</span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">Siguiente</button>
+    </div>
+  }
+</div>
+
+<!-- Evaluation Modal -->
+@if (showEvaluationModal && selectedThesis) {
+  <div class="modal-overlay" (click)="closeEvaluationModal()">
+    <div class="modal-content evaluation-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Evaluar: {{ selectedThesis.title }}</h2>
+        <button class="close-btn" (click)="closeEvaluationModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="thesis-details">
+          @if (selectedThesis.student) {
+            <p><strong>Estudiante:</strong> {{ selectedThesis.student.full_name }}</p>
+          }
+          @if (selectedThesis.current_version) {
+            <p><strong>Versión:</strong> {{ selectedThesis.current_version.version_number }}</p>
+            @if (selectedThesis.current_version.document_url) {
+              <a [href]="selectedThesis.current_version.document_url" target="_blank" class="document-link">
+                📄 Ver Documento
+              </a>
+            }
+          }
+        </div>
+
+        <div class="criteria-section">
+          <h3>Criterios de Evaluación</h3>
+
+          @if (criteria.length === 0) {
+            <p class="hint">No hay criterios definidos</p>
+          }
+
+          <div class="criteria-list">
+            @for (criterion of criteria; track criterion.id) {
+              <div class="criterion-item">
+                <div class="criterion-header">
+                  <h4>{{ criterion.name }}</h4>
+                  <span class="criterion-type">{{ getScoreTypeLabel(criterion.score_type) }}</span>
+                </div>
+                
+                @if (criterion.description) {
+                  <p class="criterion-description">{{ criterion.description }}</p>
+                }
+
+                <div class="criterion-input">
+                  @if (criterion.score_type === 'numeric') {
+                    <div class="numeric-input">
+                      <label>
+                        Puntuación (0 - {{ criterion.max_score || 100 }}):
+                        <input 
+                          type="number" 
+                          [min]="0"
+                          [max]="criterion.max_score || 100"
+                          [value]="getScore(criterion.id)"
+                          (change)="updateScore(criterion, $any($event.target).value)"
+                          step="0.1"
+                        />
+                      </label>
+                      <span class="weight-info">Peso: {{ criterion.weight || 1 }}</span>
+                    </div>
+                  }
+
+                  @if (criterion.score_type === 'boolean') {
+                    <div class="boolean-input">
+                      <label>
+                        <input 
+                          type="checkbox"
+                          [checked]="getScore(criterion.id) === true"
+                          (change)="updateScore(criterion, $any($event.target).checked)"
+                        />
+                        Cumple con el criterio
+                      </label>
+                    </div>
+                  }
+
+                  @if (criterion.score_type === 'text') {
+                    <div class="text-input">
+                      <textarea
+                        [value]="getScore(criterion.id) || ''"
+                        (change)="updateScore(criterion, $any($event.target).value)"
+                        rows="3"
+                        placeholder="Ingrese su evaluación..."
+                      ></textarea>
+                    </div>
+                  }
+
+                  <div class="comments-input">
+                    <label>Comentarios (opcional):</label>
+                    <textarea
+                      [value]="getScoreComments(criterion.id)"
+                      (change)="updateScoreComments(criterion.id, $any($event.target).value)"
+                      rows="2"
+                      placeholder="Comentarios adicionales..."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="overall-section">
+          <h3>Evaluación General</h3>
+          
+          <div class="form-group">
+            <label>Puntuación General:</label>
+            <input 
+              type="number" 
+              [(ngModel)]="overallScore"
+              min="0"
+              max="100"
+              step="0.1"
+              placeholder="Puntuación general (0-100)"
+            />
+            <button type="button" class="btn-calculate" (click)="overallScore = calculateOverallScore()">
+              Calcular Automáticamente
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Comentarios Generales:</label>
+            <textarea
+              [(ngModel)]="overallComments"
+              rows="4"
+              placeholder="Ingrese sus comentarios generales sobre la tesis..."
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeEvaluationModal()">Cancelar</button>
+        <button 
+          class="btn-primary" 
+          (click)="submitEvaluation()"
+          [disabled]="loading"
+        >
+          Enviar Evaluación
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- History Modal -->
+@if (showHistoryModal && selectedThesis) {
+  <div class="modal-overlay" (click)="closeHistoryModal()">
+    <div class="modal-content history-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>📋 Historial de Evaluaciones</h2>
+        <button class="close-btn" (click)="closeHistoryModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="thesis-details">
+          <h3>{{ selectedThesis.title }}</h3>
+          @if (selectedThesis.student) {
+            <p><strong>Estudiante:</strong> {{ selectedThesis.student.full_name }}</p>
+          }
+          <p><strong>Total de evaluaciones enviadas:</strong> {{ evaluationHistory.length }}</p>
+        </div>
+
+        @if (evaluationHistory.length === 0) {
+          <div class="empty-state">
+            <p>No hay evaluaciones enviadas aún</p>
+            <p class="hint">Las evaluaciones aparecerán aquí una vez que las envíes</p>
+          </div>
+        }
+
+        @if (evaluationHistory.length > 0) {
+          <div class="history-list">
+            @for (evaluation of evaluationHistory; track evaluation.id; let idx = $index) {
+              <div class="history-item">
+                <div class="history-header">
+                  <div class="history-info">
+                    <span class="history-badge">
+                      {{ idx === 0 ? '🔵 Más reciente' : 'Versión ' + (evaluationHistory.length - idx) }}
+                    </span>
+                    <span class="history-date">
+                      {{ formatDate(evaluation.submitted_at) }}
+                    </span>
+                  </div>
+                  <div class="history-score">
+                    <strong>Calificación:</strong> 
+                    {{ evaluation.overall_score || 'N/A' }}
+                  </div>
+                </div>
+
+                @if (evaluation.recommendation) {
+                  <div class="history-recommendation">
+                    <strong>Recomendación:</strong> {{ evaluation.recommendation }}
+                  </div>
+                }
+
+                @if (evaluation.comments) {
+                  <div class="history-comments">
+                    <strong>Comentarios:</strong>
+                    <p>{{ evaluation.comments }}</p>
+                  </div>
+                }
+
+                @if (evaluation.responses && evaluation.responses.length > 0) {
+                  <details class="history-details">
+                    <summary>Ver respuestas por criterio ({{ evaluation.responses.length }})</summary>
+                    <div class="responses-list">
+                      @for (response of evaluation.responses; track response.id) {
+                        <div class="response-item">
+                          @if (getCriterionName(response.criterion_id)) {
+                            <div class="response-criterion">
+                              <strong>{{ getCriterionName(response.criterion_id) }}</strong>
+                            </div>
+                            <div class="response-value">
+                              @if (response.score !== null && response.score !== undefined) {
+                                Calificación: {{ response.score }}
+                              }
+                              @if (response.boolean_value !== null && response.boolean_value !== undefined) {
+                                {{ response.boolean_value ? '✓ Sí' : '✗ No' }}
+                              }
+                              @if (response.text_value) {
+                                {{ response.text_value }}
+                              }
+                            </div>
+                            @if (response.comments) {
+                              <div class="response-comments">
+                                {{ response.comments }}
+                              </div>
+                            }
+                          }
+                        </div>
+                      }
+                    </div>
+                  </details>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeHistoryModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}

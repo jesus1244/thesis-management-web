@@ -1,0 +1,136 @@
+<div class="assignments-container">
+  <div class="header">
+    <h1>Asignación de Evaluadores</h1>
+    <p class="subtitle">Asignar evaluadores a tesis aprobadas para revisión</p>
+  </div>
+
+  @if (error) {
+    <div class="error-message">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading">Cargando...</div>
+  }
+
+  @if (!loading && theses.length === 0) {
+    <div class="empty-state">
+      <p>No hay tesis pendientes de asignación de evaluadores</p>
+      <p class="hint">Las tesis aparecerán aquí después de ser aprobadas en la revisión preliminar</p>
+    </div>
+  }
+
+  @if (!loading && theses.length > 0) {
+    <div class="theses-grid">
+      @for (thesis of theses; track thesis.id) {
+        <div class="thesis-card">
+          <div class="thesis-header">
+            <h3>{{ thesis.title }}</h3>
+            <span class="badge-status">{{ thesis.status }}</span>
+          </div>
+          
+          <div class="thesis-info">
+            @if (thesis.student) {
+              <div class="info-row">
+                <span class="label">Estudiante:</span>
+                <span>{{ thesis.student.full_name }}</span>
+              </div>
+            }
+            @if (thesis.advisor) {
+              <div class="info-row">
+                <span class="label">Asesor:</span>
+                <span>{{ thesis.advisor.full_name }}</span>
+              </div>
+            }
+            @if (thesis.current_version) {
+              <div class="info-row">
+                <span class="label">Versión:</span>
+                <span>{{ thesis.current_version.version_number }}</span>
+              </div>
+            }
+            <div class="info-row">
+              <span class="label">Creada:</span>
+              <span>{{ formatDate(thesis.created_at) }}</span>
+            </div>
+          </div>
+
+          <div class="thesis-actions">
+            <button class="btn-primary" (click)="openAssignModal(thesis)">
+              Asignar Evaluadores
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+        <span>Página {{ currentPage }} de {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</button>
+      </div>
+    }
+  }
+</div>
+
+<!-- Modal for assigning evaluators -->
+@if (showAssignModal && selectedThesis) {
+  <div class="modal-overlay" (click)="closeAssignModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Asignar Evaluadores</h2>
+        <button class="close-btn" (click)="closeAssignModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="thesis-details">
+          <h3>{{ selectedThesis.title }}</h3>
+          @if (selectedThesis.student) {
+            <p><strong>Estudiante:</strong> {{ selectedThesis.student.full_name }}</p>
+          }
+        </div>
+
+        <div class="evaluators-section">
+          <h4>Seleccionar Evaluadores</h4>
+          <p class="hint">Puede seleccionar múltiples evaluadores</p>
+
+          @if (evaluators.length === 0) {
+            <p class="error-message">No hay evaluadores disponibles</p>
+          }
+
+          <div class="evaluators-list">
+            @for (evaluator of evaluators; track evaluator.id) {
+              <label class="evaluator-item">
+                <input 
+                  type="checkbox"
+                  [checked]="isEvaluatorSelected(evaluator.id)"
+                  (change)="toggleEvaluator(evaluator.id)"
+                />
+                <div class="evaluator-info">
+                  <span class="evaluator-name">{{ evaluator.full_name }}</span>
+                  <span class="evaluator-email">{{ evaluator.email }}</span>
+                </div>
+              </label>
+            }
+          </div>
+        </div>
+
+        @if (selectedEvaluatorIds.length > 0) {
+          <div class="selected-count">
+            {{ selectedEvaluatorIds.length }} evaluador(es) seleccionado(s)
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeAssignModal()">Cancelar</button>
+        <button 
+          class="btn-primary" 
+          (click)="assignEvaluators()"
+          [disabled]="selectedEvaluatorIds.length === 0"
+        >
+          Asignar Evaluadores
+        </button>
+      </div>
+    </div>
+  </div>
+}

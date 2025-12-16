@@ -1,0 +1,9 @@
+.assign-container{ padding:20px; }
+.assign-container h2{ margin-bottom:16px }
+.modules-list{ display:flex; flex-direction:column; gap:10px; }
+.module-row{ background:var(--surface); padding:10px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm); }
+.module-checkbox{ display:flex; align-items:center; gap:12px }
+.permissions{ display:flex; gap:12px; align-items:center }
+.assign-actions{ margin-top:16px; display:flex; gap:12px; justify-content:flex-end }
+.primary{ background:var(--primary); color:#fff; border:none; padding:8px 12px; border-radius:8px }
+.secondary{ background:#f3f4f6; color:var(--text); border:none; padding:8px 12px; border-radius:8px }

@@ -1,0 +1,24 @@
+<div class="assign-container">
+  <h2>Asignar Módulos al Rol: {{ roleName }}</h2>
+
+  <div class="modules-list">
+    <div *ngFor="let m of modules" class="module-row">
+      <label class="module-checkbox">
+        <input type="checkbox" [(ngModel)]="selections[m.module].selected">
+        <strong>{{ m.module }}</strong> <span class="muted">({{ m.client_id }})</span>
+      </label>
+
+      <div *ngIf="selections[m.module].selected" class="permissions">
+        <label><input type="checkbox" [(ngModel)]="selections[m.module].permissions['read']"> Read</label>
+        <label><input type="checkbox" [(ngModel)]="selections[m.module].permissions['create']"> Create</label>
+        <label><input type="checkbox" [(ngModel)]="selections[m.module].permissions['update']"> Update</label>
+        <label><input type="checkbox" [(ngModel)]="selections[m.module].permissions['delete']"> Delete</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="assign-actions">
+    <button class="primary" (click)="submit()" [disabled]="loading">Asignar</button>
+    <button class="secondary" (click)="cancel()">Cancelar</button>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<div class="modules-container container-padding">
+  <h2>Módulos</h2>
+
+  <div class="table-controls">
+    <label>
+      Mostrar:
+      <select [(ngModel)]="pageSize" (change)="loadModules(1)">
+        <option [value]="1">1</option>
+        <option [value]="5">5</option>
+        <option [value]="12">12</option>
+        <option [value]="50">Todos</option>
+      </select>
+      registros
+    </label>
+
+    <button class="create-btn" (click)="openModal()">Crear Módulo</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Client ID</th>
+        <th>Module</th>
+        <th class="actions-cell">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of modules">
+        <td data-label="ID">{{ m.id }}</td>
+        <td data-label="Client ID">{{ m.client_id }}</td>
+        <td data-label="Module">{{ m.module }}</td>
+        <td class="actions-cell" data-label="Acciones">
+          <div class="action-btns">
+            <button class="action-btn edit-btn" (click)="openEdit(m)">Editar</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+    <span>Página {{ currentPage }} de {{ totalPages }}</span>
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</button>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal" appClickOutside (clickOutside)="closeModal()">
+      <h3>Crear Módulo</h3>
+      <div class="modal-body">
+        <form (ngSubmit)="createModule()">
+          <label>
+            Module:
+            <input type="text" [(ngModel)]="newModule.module" name="module" required>
+          </label>
+
+          <div class="modal-actions">
+            <button type="submit">Crear</button>
+            <button type="button" (click)="closeModal()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<nav class="navbar">
+  <div class="app-title">Sistema de Gestión Universitaria</div>
+
+  <div class="navbar-right">
+    <div class="user-menu" (click)="toggleDropdown()">
+      <span class="user-name">{{ user?.name || 'Usuario' }}</span>
+      <div class="avatar-circle small">
+        {{ getInitials(user?.name || 'U') }}
+      </div>
+    </div>
+
+    <div class="dropdown" *ngIf="dropdownOpen" appClickOutside (clickOutside)="closeDropdown()">
+      <button class="dropdown-btn" (click)="logout()">
+        <span>🚪</span> Cerrar sesión
+      </button>
+    </div>
+  </div>
+</nav>

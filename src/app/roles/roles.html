@@ -1,0 +1,156 @@
+<div class="roles-container">
+  <h2>Roles</h2>
+
+  <div class="table-controls">
+    <label>
+      Mostrar:
+      <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+        <option [value]="1">1</option>
+        <option [value]="5">5</option>
+        <option [value]="12">12</option>
+        <option [value]="50">Todos</option>
+      </select>
+      registros
+    </label>
+
+    <button class="create-btn" (click)="openModal()">Crear Rol</button>
+  </div>
+
+  <table class="users-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+  <th class="actions-cell">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let role of roles">
+        <td data-label="ID">{{ role.id }}</td>
+        <td data-label="Nombre">{{ role.role_name }}</td>
+        <td data-label="Descripción">{{ role.description }}</td>
+        <td data-label="Acciones" class="actions-cell">
+          <div class="action-btns">
+            <div class="dropdown" style="position:relative;" appClickOutside (clickOutside)="openMenuId = null">
+              <button class="action-btn" (click)="$event.stopPropagation(); toggleRowMenu(role.id)">⋯</button>
+              <div class="dropdown-menu" *ngIf="openMenuId === role.id">
+                <button type="button" class="dropdown-btn" (click)="$event.stopPropagation(); openAssignModules(role)">Añadir módulos</button>
+                <button type="button" class="dropdown-btn" (click)="$event.stopPropagation(); openAssignUsers(role)">Asignar usuarios</button>
+                <button type="button" class="dropdown-btn" (click)="$event.stopPropagation(); openEditModal(role.id)">Editar</button>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">Anterior</button>
+    <span>Página {{ currentPage }} de {{ totalPages }}</span>
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages">Siguiente</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal" appClickOutside (clickOutside)="closeModal()">
+      <h3>Crear Nuevo Rol</h3>
+      <div class="modal-body">
+        <form (ngSubmit)="createRole()">
+          <label>
+            Nombre:
+            <input type="text" [(ngModel)]="newRole.role_name" name="role_name" required>
+          </label>
+
+          <label>
+            Descripción:
+            <textarea [(ngModel)]="newRole.description" name="description" required></textarea>
+          </label>
+
+          <div class="modal-actions">
+            <button type="submit">Guardar</button>
+            <button type="button" (click)="closeModal()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Assign Users Modal -->
+    <div class="modal-backdrop" *ngIf="assignUsersOpen">
+      <div class="modal" appClickOutside (clickOutside)="closeAssignUsers()">
+        <h3>Asignar Usuarios a: {{ assignRoleName }}</h3>
+        <div class="modal-body">
+          <div class="table-controls">
+            <label>
+              Mostrar:
+              <select [(ngModel)]="usersPageSize" (change)="loadUsers(1)">
+                <option [value]="5">5</option>
+                <option [value]="10">10</option>
+                <option [value]="25">25</option>
+                <option [value]="100">Todos</option>
+              </select>
+              registros
+            </label>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Usuario</th>
+                <th>Email</th>
+                <th>Tenant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of users">
+                <td><input type="checkbox" [checked]="selections[u.uid]" (change)="toggleUserSelection(u.uid)" [disabled]="pendingOps[u.uid]"></td>
+                <td>{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+          
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination">
+            <button (click)="loadUsers(usersPage - 1)" [disabled]="usersPage === 1">Anterior</button>
+            <span>Página {{ usersPage }} de {{ usersTotalPages }}</span>
+            <button (click)="loadUsers(usersPage + 1)" [disabled]="usersPage === usersTotalPages">Siguiente</button>
+          </div>
+
+          <div class="modal-actions">
+            <button (click)="submitAssignUsers()" [disabled]="assigning">Asignar</button>
+            <button (click)="closeAssignUsers()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- Edit Modal -->
+<div class="modal-backdrop" *ngIf="editModalOpen">
+  <div class="modal" *ngIf="selectedRole" appClickOutside (clickOutside)="closeEditModal()">
+    <h3>Actualizar Rol</h3>
+    <div class="modal-body">
+      <form (ngSubmit)="updateRole()">
+        <label>
+          Nombre:
+          <input type="text" [(ngModel)]="selectedRole.role_name" name="edit_role_name" required>
+        </label>
+
+        <label>
+          Descripción:
+          <textarea [(ngModel)]="selectedRole.description" name="edit_description"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="submit">Actualizar</button>
+          <button type="button" (click)="closeEditModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
